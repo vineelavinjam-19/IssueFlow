@@ -189,3 +189,14 @@ authorization fixes, dependency migration and integration testing.
 ## Author
 
 Vinjam Vineela
+
+## Application Screenshots
+
+### Login
+![Login](docs/screenshots/login.png)
+
+### Incident Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Ticket Details and Activity Timeline
+![Ticket Details](docs/screenshots/ticket-details.png)
