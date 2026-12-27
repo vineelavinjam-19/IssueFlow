@@ -1,10 +1,11 @@
-import mongoose, { Schema, model, Document, Types } from 'mongoose';
+import mongoose, { Schema, model } from 'mongoose';
 import { ActivityAction } from '../config/constants';
 
-export interface IActivity extends Document {
-  ticket: Types.ObjectId;
-  user: Types.ObjectId;
-  action: ActivityAction;
+export interface IActivity {
+  _id?: any;
+  ticket: any;
+  user: any;
+  action: string;
   fieldChanged?: string;
   oldValue?: any;
   newValue?: any;
@@ -12,7 +13,7 @@ export interface IActivity extends Document {
   createdAt: Date;
 }
 
-const activitySchema = new Schema<IActivity>({
+const activitySchema = new Schema({
   ticket: { type: Schema.Types.ObjectId, ref: 'Ticket', required: true },
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   action: { type: String, enum: Object.values(ActivityAction), required: true },
@@ -23,5 +24,5 @@ const activitySchema = new Schema<IActivity>({
   createdAt: { type: Date, default: Date.now },
 });
 
-const Activity = model<IActivity>('Activity', activitySchema);
+const Activity = model('Activity', activitySchema);
 export default Activity;

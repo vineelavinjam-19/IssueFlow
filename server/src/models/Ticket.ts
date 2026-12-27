@@ -1,4 +1,4 @@
-import mongoose, { Schema, model, Document } from 'mongoose';
+import mongoose, { Schema, model } from 'mongoose';
 import { 
   TicketCategory, 
   TicketPriority, 
@@ -6,14 +6,15 @@ import {
   PRIORITY_SLA_HOURS,
 } from '../config/constants';
 
-export interface ITicket extends Document {
+export interface ITicket {
+  _id?: any;
   title: string;
   description: string;
-  category: TicketCategory;
-  priority: TicketPriority;
-  status: TicketStatus;
-  assignee: string | null;
-  reporter: string;
+  category: string;
+  priority: string;
+  status: string;
+  assignee: any;
+  reporter: any;
   dueAt: Date;
   originalDueAt: Date;
   resolvedAt: Date | null;
@@ -22,7 +23,7 @@ export interface ITicket extends Document {
   updatedAt: Date;
 }
 
-const ticketSchema = new Schema<ITicket>({
+const ticketSchema = new Schema({
   title: { type: String, required: true },
   description: { type: String, required: true },
   category: { type: String, enum: Object.values(TicketCategory), required: true },
@@ -42,7 +43,7 @@ ticketSchema.index({ status: 1, priority: 1, dueAt: 1 });
 ticketSchema.index({ reporter: 1, createdAt: -1 });
 ticketSchema.index({ assignee: 1, status: 1 });
 
-ticketSchema.pre('save', function (next) {
+ticketSchema.pre('save', function () {
   if (this.isNew) {
     const slaHours = PRIORITY_SLA_HOURS[this.priority as TicketPriority];
     const dueAt = new Date(this.createdAt);
@@ -51,7 +52,7 @@ ticketSchema.pre('save', function (next) {
     this.originalDueAt = dueAt;
   }
   this.updatedAt = new Date();
-  next();
+  
 });
 
 ticketSchema.methods.recalculateDueAt = function (newPriority: TicketPriority) {
@@ -62,5 +63,5 @@ ticketSchema.methods.recalculateDueAt = function (newPriority: TicketPriority) {
   // originalDueAt preserved from initial creation
 };
 
-const Ticket = model<ITicket>('Ticket', ticketSchema);
+const Ticket = model('Ticket', ticketSchema);
 export default Ticket;

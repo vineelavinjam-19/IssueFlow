@@ -1,8 +1,5 @@
-import { TicketPriority } from './constants';
+import { TicketPriority, PRIORITY_SLA_HOURS } from './constants';
 
-export const SLA_HOURS: Record<TicketPriority, number> = {
-  [TicketPriority.CRITICAL]: 2,
-  [TicketPriority.HIGH]: 8,
-  [TicketPriority.MEDIUM]: 24,
-  [TicketPriority.LOW]: 72,
+export const getSlaHours = (priority: TicketPriority): number => {
+  return PRIORITY_SLA_HOURS[priority];
 };

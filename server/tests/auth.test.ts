@@ -1,6 +1,26 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
-import app from '../server/src/index';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+
+let app: typeof import('../src/app').default;
+let mongoServer: MongoMemoryServer;
+
+beforeAll(async () => {
+  process.env.JWT_SECRET = 'issueflow-test-secret-only-not-for-production';
+  process.env.JWT_EXPIRES_IN = '1h';
+
+  mongoServer = await MongoMemoryServer.create();
+  await mongoose.connect(mongoServer.getUri(), {
+      runtimeAdapters: { os: require('node:os') },
+      serverSelectionTimeoutMS: 5000
+    } as mongoose.ConnectOptions);
+  app = (await import('../src/app')).default;
+});
+
+afterAll(async () => {
+  await mongoose.disconnect();
+  if (mongoServer) await mongoServer.stop();
+});
 
 describe('Auth API', () => {
   it('should register a new employee account', async () => {

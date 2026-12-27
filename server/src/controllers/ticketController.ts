@@ -2,10 +2,15 @@ import { Request, Response } from 'express';
 import Ticket from '../models/Ticket';
 import Activity from '../models/Activity';
 import { ActivityAction } from '../config/constants';
+import { getSlaHours } from '../config/sla';
 
 export const createTicket = async (req: Request, res: Response) => {
   const { title, description, category, priority } = req.body;
   const user = (req as any).user;
+
+  const slaHours = getSlaHours(priority as any);
+  const createdAt = new Date();
+  const dueAt = new Date(createdAt.getTime() + slaHours * 3600000);
 
   const ticket = await Ticket.create({
     title,
@@ -13,6 +18,9 @@ export const createTicket = async (req: Request, res: Response) => {
     category,
     priority,
     reporter: user._id,
+    dueAt,
+    originalDueAt: dueAt,
+    createdAt,
   });
 
   await Activity.create({
@@ -34,12 +42,15 @@ export const getTickets = async (req: Request, res: Response) => {
     filter.$or = [{ reporter: user._id }, { assignee: user._id }];
   }
   if (search) {
-    filter.$or = [
-      ...(filter.$or || []),
-      { title: { $regex: search as string, $options: 'i' } },
-      { description: { $regex: search as string, $options: 'i' } },
-    ];
+    const escapedSearch = String(search).replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+    filter.$and = [{
+      $or: [
+        { title: { $regex: escapedSearch, $options: 'i' } },
+        { description: { $regex: escapedSearch, $options: 'i' } },
+      ],
+    }];
   }
+
   if (status) filter.status = status as string;
   if (priority) filter.priority = priority as string;
   if (category) filter.category = category as string;
@@ -121,16 +132,11 @@ export const updateTicket = async (req: Request, res: Response) => {
   if (status !== undefined) previousValues.status = ticket.status;
 
   if (priority !== undefined && priority !== ticket.priority) {
-    const slaHours = {
-      Critical: 2,
-      High: 8,
-      Medium: 24,
-      Low: 72,
-    }[priority as keyof typeof SLA_HOURS];
-    const dueAt = new Date(ticket.createdAt);
-    dueAt.setHours(dueAt.getHours() + slaHours);
+    const slaHours = getSlaHours(priority as any);
+    previousValues.dueAt = ticket.dueAt;
+    const dueAt = new Date(ticket.createdAt.getTime() + slaHours * 3600000);
     ticket.dueAt = dueAt;
-    previousValues.dueAt = ticket.originalDueAt;
+    // originalDueAt preserved from initial creation
   }
 
   if (title !== undefined) ticket.title = title;
@@ -150,7 +156,7 @@ export const updateTicket = async (req: Request, res: Response) => {
     action: ActivityAction.UPDATED,
     fieldChanged: 'ticket',
     oldValue: previousValues,
-    newValue: { title, description, category, priority, status, dueAt: new Date() },
+    newValue: { title, description, category, priority, status, dueAt: ticket.dueAt },
   });
 
   res.json({ success: true, data: { ticket } });

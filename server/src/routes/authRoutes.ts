@@ -1,3 +1,4 @@
+import { asyncHandler } from '../middleware/asyncHandler';
 import { Router } from 'express';
 import {
   register,
@@ -10,8 +11,8 @@ import { registerSchema, loginSchema } from '../validators/auth';
 
 const router = Router();
 
-router.post('/register', validateRequest(registerSchema), register);
-router.post('/login', validateRequest(loginSchema), login);
-router.get('/me', requireAuth, getMe);
+router.post('/register', validateRequest(registerSchema), asyncHandler(register));
+router.post('/login', validateRequest(loginSchema), asyncHandler(login));
+router.get('/me', requireAuth, asyncHandler(getMe));
 
 export default router;

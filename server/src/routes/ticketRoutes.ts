@@ -1,3 +1,4 @@
+import { asyncHandler } from '../middleware/asyncHandler';
 import { Router } from 'express';
 import {
   createTicket,
@@ -12,18 +13,25 @@ import {
 } from '../controllers/ticketController';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 
+import { validateRequest } from '../middleware/validate';
+import {
+  createTicketSchema,
+  updateTicketSchema,
+  assignTicketSchema,
+  changeStatusSchema
+} from '../validators/ticket';
+
 const router = Router();
 
-// Individual ticket routes
-router.get('/:id', requireAuth, getTicket);
-router.patch('/:id', requireAuth, updateTicket);
-router.post('/:id/assign', requireAuth, requireAdmin, assignTicket);
-router.post('/:id/status', requireAuth, requireAdmin, changeTicketStatus);
-router.delete('/:id', requireAuth, requireAdmin, deleteTicket);
-router.get('/:id/activities', requireAuth, getActivities);
+router.get('/stats', requireAuth, asyncHandler(getStats));
+router.get('/', requireAuth, asyncHandler(getTickets));
+router.post('/', requireAuth, validateRequest(createTicketSchema), asyncHandler(createTicket));
 
-// Collection routes
-router.get('/', requireAuth, getTickets);
-router.get('/stats', requireAuth, getStats);
+router.get('/:id', requireAuth, asyncHandler(getTicket));
+router.patch('/:id', requireAuth, validateRequest(updateTicketSchema), asyncHandler(updateTicket));
+router.post('/:id/assign', requireAuth, requireAdmin, validateRequest(assignTicketSchema), asyncHandler(assignTicket));
+router.post('/:id/status', requireAuth, requireAdmin, validateRequest(changeStatusSchema), asyncHandler(changeTicketStatus));
+router.delete('/:id', requireAuth, requireAdmin, asyncHandler(deleteTicket));
+router.get('/:id/activities', requireAuth, asyncHandler(getActivities));
 
 export default router;

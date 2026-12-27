@@ -11,12 +11,13 @@ export const validateRequest = (schema: ZodSchema<any>) => (
     next();
   } catch (e) {
     if (e instanceof ZodError) {
+      const err = e as ZodError<any>;
       return res.status(400).json({
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
           message: 'Validation failed',
-          details: e.errors.map(err => ({ path: err.path.join('.'), message: err.message })),
+          details: err.issues.map((err: any) => ({ path: err.path.join('.'), message: err.message })),
         },
       });
     }
@@ -35,12 +36,13 @@ export const validateQuery = (schema: ZodSchema<any>) => (
     next();
   } catch (e) {
     if (e instanceof ZodError) {
+      const err = e as ZodError<any>;
       return res.status(400).json({
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
           message: 'Validation failed',
-          details: e.errors.map(err => ({ path: err.path.join('.'), message: err.message })),
+          details: err.issues.map((err: any) => ({ path: err.path.join('.'), message: err.message })),
         },
       });
     }

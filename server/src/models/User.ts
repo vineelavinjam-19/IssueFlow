@@ -1,5 +1,5 @@
 import mongoose, { Schema, model, Document } from 'mongoose';
-import bcrypt from 'bcryptjs';
+
 import { UserRole } from '../config/constants';
 
 export interface IUser extends Document {
@@ -20,13 +20,7 @@ const userSchema = new Schema<IUser>({
   updatedAt: { type: Date, default: Date.now },
 });
 
-userSchema.pre('save', async function (this: any, next: any) {
-  if (!this.isModified('passwordHash')) return next();
-  const salt = await bcrypt.genSalt(10);
-  this.passwordHash = await bcrypt.hash(this.passwordHash, salt);
-  this.updatedAt = new Date();
-  next();
-});
+
 
 const User = model<IUser>('User', userSchema);
 export default User;

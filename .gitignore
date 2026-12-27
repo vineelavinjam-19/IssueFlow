@@ -8,3 +8,19 @@ dist/
 coverage/
 *.log
 .DS_Store
+# Dependencies and generated files
+node_modules/
+node_modules 2/
+dist/
+coverage/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local tool configuration
+.code0/
+.DS_Store
+*.log
+*.bak

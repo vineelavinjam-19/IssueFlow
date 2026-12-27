@@ -40,7 +40,8 @@ export const requireAuth = async (
   res: Response,
   next: NextFunction
 ) => {
-  return authenticateToken(req.headers.authorization?.split(' ')[1] ?? '', req, res, next);
+  const token = req.headers.authorization?.split(' ')[1];
+  return authenticateToken(token, req, res, next);
 };
 
 export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
